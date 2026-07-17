@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ecfeff">
+  <title>Manual Interactivo BPADT | Empresa Farmacéutica</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pharma: {
+              50: "#ecfeff",
+              100: "#cffafe",
+              200: "#a5f3fc",
+              400: "#22d3ee",
+              500: "#06b6d4",
+              600: "#0891b2",
+              700: "#0e7490",
+              900: "#164e63"
+            },
+            navy: "#0b1f33"
+          },
+          boxShadow: {
+            soft: "0 24px 60px rgba(15,118,110,.14)",
+            glow: "0 0 35px rgba(6,182,212,.25)"
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-padding-top: 24px;
+    }
+
+    body {
+      margin: 0;
+      color: #0f172a;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 8% 5%, rgba(34,211,238,.18), transparent 28rem),
+        radial-gradient(circle at 92% 28%, rgba(59,130,246,.12), transparent 30rem),
+        linear-gradient(180deg, #f8feff 0%, #effdfb 50%, #f8fafc 100%);
+    }
+
+    .glass {
+      background: rgba(255,255,255,.86);
+      border: 1px solid rgba(148,163,184,.23);
+      backdrop-filter: blur(16px);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(50px) scale(.97);
+      transition:
+        opacity .8s ease,
+        transform .8s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .bounce-item {
+      opacity: 0;
+      transform: translateY(60px) scale(.55);
+    }
+
+    .bounce-item.bounce-in {
+      animation: bounceIn .95s cubic-bezier(.22,1.3,.36,1) forwards;
+    }
+
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: translateY(60px) scale(.55);
+      }
+      55% {
+        opacity: 1;
+        transform: translateY(-12px) scale(1.06);
+      }
+      75% {
+        transform: translateY(6px) scale(.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .manual-card {
+      transition:
+        transform .28s ease,
+        box-shadow .28s ease,
+        border-color .28s ease;
+    }
+
+    .manual-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(6,182,212,.55);
+      box-shadow: 0 22px 45px rgba(8,145,178,.16);
+    }
+
+    .flow-step::after {
+      content: "";
+      position: absolute;
+      top: 56px;
+      bottom: -32px;
+      left: 26px;
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(#22d3ee, #10b981);
+    }
+
+    .flow-step:last-child::after {
+      display: none;
+    }
+
+    .pulse-node {
+      box-shadow: 0 0 0 0 rgba(6,182,212,.4);
+      animation: pulseNode 2.4s infinite;
+    }
+
+    @keyframes pulseNode {
+      70% {
+        box-shadow: 0 0 0 14px rgba(6,182,212,0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(6,182,212,0);
+      }
+    }
+
+    .warehouse-grid {
+      background-image:
+        linear-gradient(rgba(8,145,178,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(8,145,178,.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .metric-bar {
+      width: 0;
+      transition: width 1.4s cubic-bezier(.22,1,.36,1);
+    }
+
+    .bounce-in .metric-bar,
+    .visible .metric-bar {
+      width: var(--value);
+    }
+
+    .modal {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    .modal.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-panel {
+      transform: translateY(25px) scale(.97);
+      transition: transform .28s ease;
+    }
+
+    .modal.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .nav-dot.active {
+      background: #0891b2;
+      transform: scale(1.4);
+    }
+
+    @media (max-width: 640px) {
+      .flow-step::after {
+        left: 22px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+
+      .reveal,
+      .bounce-item {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body class="selection:bg-cyan-200 selection:text-cyan-950">
+  <div
+    id="scrollProgress"
+    class="fixed left-0 top-0 z-[150] h-1.5 bg-gradient-to-r from-cyan-500 via-blue-500 to-emerald-500"
+    style="width:0"
+  ></div>
+
+  <nav
+    class="fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-3 rounded-full bg-white/90 p-3 shadow-lg backdrop-blur lg:flex"
+    aria-label="Índice del manual"
+  >
+    <button class="nav-dot h-2.5 w-2.5 rounded-full bg-slate-300 transition" data-target="portada" aria-label="Portada"></button>
+    <button class="nav-dot h-2.5 w-2.5 rounded-full bg-slate-300 transition" data-target="disposiciones" aria-label="Disposiciones generales"></button>
+    <button class="nav-dot h-2.5 w-2.5 rounded-full bg-slate-300 transition" data-target="responsabilidades" aria-label="Responsabilidades"></button>
+    <button class="nav-dot h-2.5 w-2.5 rounded-full bg-slate-300 transition" data-target="instalaciones" aria-label="Instalaciones"></button>
+    <button class="nav-dot h-2.5 w-2.5 rounded-full bg-slate-300 transition" data-target="procedimientos" aria-label="Procedimientos"></button>
+    <button class="nav-dot h-2.5 w-2.5 rounded-full bg-slate-300 transition" data-target="transporte" aria-label="Transporte"></button>
+    <button class="nav-dot h-2.5 w-2.5 rounded-full bg-slate-300 transition" data-target="calidad" aria-label="Calidad"></button>
+    <button class="nav-dot h-2.5 w-2.5 rounded-full bg-slate-300 transition" data-target="documentacion" aria-label="Documentación"></button>
+    <button class="nav-dot h-2.5 w-2.5 rounded-full bg-slate-300 transition" data-target="verificacion" aria-label="Verificación"></button>
+  </nav>
+
+  <header id="portada" class="relative flex min-h-screen items-center overflow-hidden px-5 py-20">
+    <div class="absolute -left-28 top-20 h-80 w-80 rounded-full bg-cyan-200/50 blur-3xl"></div>
+    <div class="absolute -right-28 bottom-16 h-96 w-96 rounded-full bg-blue-200/40 blur-3xl"></div>
+
+    <div class="relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.08fr_.92fr]">
+      <div class="reveal">
+        <span class="inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-white/85 px-4 py-2 text-sm font-bold text-cyan-800 shadow-sm">
+          <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500"></span>
+          Documento normativo y operativo
+        </span>
+
+        <h1 class="mt-7 text-4xl font-black leading-[1.05] tracking-tight text-slate-900 sm:text-6xl lg:text-7xl">
+          Manual de Buenas Prácticas de
+          <span class="bg-gradient-to-r from-cyan-600 via-blue-600 to-emerald-600 bg-clip-text text-transparent">
+            Almacenamiento, Distribución y Transporte
+          </span>
+        </h1>
+
+        <p class="mt-7 max-w-2xl text-lg leading-8 text-slate-600 sm:text-xl">
+          Lineamientos obligatorios para preservar la identidad, calidad, seguridad,
+          eficacia, integridad y trazabilidad de los medicamentos durante todas las
+          operaciones de la empresa farmacéutica.
+        </p>
+
+        <div class="mt-9 flex flex-wrap gap-4">
+          <button
+            onclick="goToSection('disposiciones')"
+            class="rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-6 py-3.5 font-bold text-white shadow-glow transition hover:scale-105"
+          >
+            Consultar el manual
+          </button>
+
+          <button
+            onclick="openModal('legal')"
+            class="rounded-xl border border-slate-200 bg-white px-6 py-3.5 font-bold text-slate-700 shadow-sm transition hover:border-cyan-400 hover:text-cyan-700"
+          >
+            Ver referencias legales
+          </button>
+        </div>
+
+        <div class="mt-10 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+          <article class="bounce-item glass rounded-xl p-4">
+            <p class="text-3xl font-black text-cyan-700">47</p>
+            <p class="mt-1 text-xs font-bold uppercase tracking-wide text-slate-500">Capítulos</p>
+          </article>
+
+          <article class="bounce-item glass rounded-xl p-4">
+            <p class="text-3xl font-black text-blue-700">48</p>
+            <p class="mt-1 text-xs font-bold uppercase tracking-wide text-slate-500">POE mínimos</p>
+          </article>
+
+          <article class="bounce-item glass rounded-xl p-4">
+            <p class="text-3xl font-black text-emerald-700">39</p>
+            <p class="mt-1 text-xs font-bold uppercase tracking-wide text-slate-500">Registros</p>
+          </article>
+
+          <article class="bounce-item glass rounded-xl p-4">
+            <p class="text-3xl font-black text-amber-600">9</p>
+            <p class="mt-1 text-xs font-bold uppercase tracking-wide text-slate-500">Indicadores</p>
+          </article>
+        </div>
+      </div>
+
+      <aside class="reveal glass rounded-[2rem] p-6 shadow-soft sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[.2em] text-cyan-700">
+              Control del documento
+            </p>
+            <h2 class="mt-2 text-2xl font-black text-slate-900">
+              Identificación del manual
+            </h2>
+          </div>
+
+          <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+            Copia controlada
+          </span>
+        </div>
+
+        <div class="mt-7 space-y-3">
+          <div class="grid grid-cols-[115px_1fr] gap-3 rounded-xl bg-slate-50 p-4 text-sm">
+            <strong class="text-slate-500">Código</strong>
+            <span class="font-bold text-slate-800">MAN-BPADT-001</span>
+          </div>
+
+          <div class="grid grid-cols-[115px_1fr] gap-3 rounded-xl bg-slate-50 p-4 text-sm">
+            <strong class="text-slate-500">Versión</strong>
+            <span class="font-bold text-slate-800">01</span>
+          </div>
+
+          <div class="grid grid-cols-[115px_1fr] gap-3 rounded-xl bg-slate-50 p-4 text-sm">
+            <strong class="text-slate-500">Vigencia</strong>
+            <span class="font-bold text-slate-800">A partir de su aprobación</span>
+          </div>
+
+          <div class="grid grid-cols-[115px_1fr] gap-3 rounded-xl bg-slate-50 p-4 text-sm">
+            <strong class="text-slate-500">Elaborado</strong>
+            <span class="font-bold text-slate-800">Dilsa González</span>
+          </div>
+
+          <div class="grid grid-cols-[115px_1fr] gap-3 rounded-xl bg-slate-50 p-4 text-sm">
+            <strong class="text-slate-500">Revisado</strong>
+            <span class="font-bold text-slate-800">Responsable de Calidad</span>
+          </div>
+
+          <div class="grid grid-cols-[115px_1fr] gap-3 rounded-xl bg-slate-50 p-4 text-sm">
+            <strong class="text-slate-500">Aprobado</strong>
+            <span class="font-bold text-slate-800">Regente farmacéutico y representante legal</span>
+          </div>
+        </div>
+
+        <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5">
+          <p class="text-sm font-bold text-amber-950">Obligatoriedad</p>
+          <p class="mt-2 text-sm leading-6 text-amber-900">
+            El personal propio, temporal, contratado y transportista deberá conocer
+            y cumplir los procedimientos que correspondan a sus funciones.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main>
+    <section id="disposiciones" class="px-5 py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="reveal max-w-4xl">
+          <p class="font-bold uppercase tracking-[.2em] text-cyan-700">
+            Sección I · Disposiciones generales
+          </p>
+
+          <h2 class="mt-3 text-3xl font-black text-slate-900 sm:text-5xl">
+            Objeto, alcance y cumplimiento obligatorio
+          </h2>
+
+          <p class="mt-5 text-lg leading-8 text-slate-600">
+            Este manual constituye el marco general del sistema de buenas prácticas.
+            Cada actividad deberá ejecutarse mediante procedimientos aprobados,
+            personal competente y registros contemporáneos.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <article class="manual-card reveal rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex rounded-xl bg-cyan-100 p-3 text-3xl">🎯</span>
+            <h3 class="mt-4 text-xl font-black text-slate-900">Objeto</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+              Establecer responsabilidades, controles, procedimientos y registros
+              para conservar los medicamentos bajo condiciones autorizadas.
+            </p>
+          </article>
+
+          <article class="manual-card reveal rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex rounded-xl bg-blue-100 p-3 text-3xl">🛡️</span>
+            <h3 class="mt-4 text-xl font-black text-slate-900">Finalidad sanitaria</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+              Evitar deterioro, contaminación, adulteración, confusión,
+              pérdida de identidad o utilización de productos no aptos.
+            </p>
+          </article>
+
+          <article class="manual-card reveal rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex rounded-xl bg-emerald-100 p-3 text-3xl">🔗</span>
+            <h3 class="mt-4 text-xl font-black text-slate-900">Trazabilidad</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+              Mantener control por producto, lote, vencimiento, cantidad,
+              estado, ubicación, movimiento y responsable.
+            </p>
+          </article>
+
+          <article class="manual-card reveal rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex rounded-xl bg-violet-100 p-3 text-3xl">🌡️</span>
+            <h3 class="mt-4 text-xl font-black text-slate-900">Conservación</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+              Cumplir las condiciones indicadas por el fabricante, la etiqueta,
+              el registro sanitario y los acuerdos de calidad.
+            </p>
+          </article>
+
+          <article class="manual-card reveal rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex rounded-xl bg-amber-100 p-3 text-3xl">⛔</span>
+            <h3 class="mt-4 text-xl font-black text-slate-900">Bloqueo</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+              Impedir el uso o despacho de productos en cuarentena, rechazados,
+              vencidos, devueltos, sospechosos o retirados.
+            </p>
+          </article>
+
+          <article class="manual-card reveal rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex rounded-xl bg-rose-100 p-3 text-3xl">📋</span>
+            <h3 class="mt-4 text-xl font-black text-slate-900">Evidencia</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+              Conservar documentación auténtica, legible, completa y disponible
+              para revisiones, auditorías e inspecciones.
+            </p>
+          </article>
+        </div>
+
+        <div class="mt-12 grid gap-6 lg:grid-cols-2">
+          <article class="reveal rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-7 shadow-soft">
+            <div class="flex items-center gap-4">
+              <span class="rounded-xl bg-emerald-500 p-3 text-2xl text-white">✓</span>
+              <h3 class="text-2xl font-black text-emerald-950">Actividades comprendidas</h3>
+            </div>
+            <div id="includedScope" class="mt-6 grid gap-3 sm:grid-cols-2"></div>
+          </article>
+
+          <article class="reveal rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-7 shadow-soft">
+            <div class="flex items-center gap-4">
+              <span class="rounded-xl bg-rose-500 p-3 text-2xl text-white">!</span>
+              <h3 class="text-2xl font-black text-rose-950">Actividades no autorizadas</h3>
+            </div>
+            <div id="excludedScope" class="mt-6 grid gap-3 sm:grid-cols-2"></div>
+          </article>
+        </div>
+
+        <div class="reveal mt-10 rounded-2xl bg-navy p-7 text-white shadow-soft sm:p-9">
+          <div class="grid gap-8 lg:grid-cols-[.75fr_1.25fr]">
+            <div>
+              <p class="text-sm font-bold uppercase tracking-widest text-cyan-300">Política de calidad</p>
+              <h3 class="mt-3 text-3xl font-black">Compromiso de la empresa</h3>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div class="rounded-xl bg-white/10 p-4">Cumplir la legislación sanitaria.</div>
+              <div class="rounded-xl bg-white/10 p-4">Preservar la calidad del producto.</div>
+              <div class="rounded-xl bg-white/10 p-4">Mantener personal competente.</div>
+              <div class="rounded-xl bg-white/10 p-4">Asegurar la trazabilidad.</div>
+              <div class="rounded-xl bg-white/10 p-4">Investigar las desviaciones.</div>
+              <div class="rounded-xl bg-white/10 p-4">Mejorar continuamente el sistema.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="responsabilidades" class="bg-white/70 px-5 py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="reveal text-center">
+          <p class="font-bold uppercase tracking-[.2em] text-blue-700">
+            Sección II · Organización y personal
+          </p>
+
+          <h2 class="mt-3 text-3xl font-black text-slate-900 sm:text-5xl">
+            Responsabilidades y autoridad
+          </h2>
+
+          <p class="mx-auto mt-5 max-w-3xl text-lg leading-8 text-slate-600">
+            La estructura organizacional deberá estar documentada mediante
+            organigrama, descripciones de cargo, delegaciones y suplencias.
+          </p>
+        </div>
+
+        <div id="rolesGrid" class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+        <div class="reveal mt-12 grid gap-6 lg:grid-cols-2">
+          <article class="rounded-2xl border border-cyan-200 bg-cyan-50 p-7">
+            <p class="text-sm font-bold uppercase tracking-widest text-cyan-700">Capacitación</p>
+            <h3 class="mt-2 text-2xl font-black text-cyan-950">Competencia antes de operar</h3>
+
+            <ul class="mt-6 space-y-3 text-sm text-cyan-950">
+              <li class="rounded-xl bg-white/75 p-4">✓ Capacitación inicial antes de trabajar sin supervisión.</li>
+              <li class="rounded-xl bg-white/75 p-4">✓ Formación periódica sobre normativa y procedimientos.</li>
+              <li class="rounded-xl bg-white/75 p-4">✓ Evaluación mediante prueba, observación o demostración.</li>
+              <li class="rounded-xl bg-white/75 p-4">✓ Reentrenamiento ante cambios o incumplimientos.</li>
+            </ul>
+          </article>
+
+          <article class="rounded-2xl border border-emerald-200 bg-emerald-50 p-7">
+            <p class="text-sm font-bold uppercase tracking-widest text-emerald-700">Higiene y conducta</p>
+            <h3 class="mt-2 text-2xl font-black text-emerald-950">Normas dentro del almacén</h3>
+
+            <ul class="mt-6 space-y-3 text-sm text-emerald-950">
+              <li class="rounded-xl bg-white/75 p-4">✓ Uniforme limpio, identificación y calzado cerrado.</li>
+              <li class="rounded-xl bg-white/75 p-4">✓ Higiene de manos y protección de heridas.</li>
+              <li class="rounded-xl bg-white/75 p-4">✓ Prohibido comer, beber o fumar en áreas operativas.</li>
+              <li class="rounded-xl bg-white/75 p-4">✓ Reportar condiciones que puedan afectar al producto.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="instalaciones" class="px-5 py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="reveal max-w-4xl">
+          <p class="font-bold uppercase tracking-[.2em] text-emerald-700">
+            Sección III · Instalaciones y equipos
+          </p>
+
+          <h2 class="mt-3 text-3xl font-black text-slate-900 sm:text-5xl">
+            Condiciones obligatorias del almacén
+          </h2>
+
+          <p class="mt-5 text-lg leading-8 text-slate-600">
+            Las instalaciones deberán proteger los medicamentos contra lluvia,
+            sol, polvo, contaminación, plagas, humedad, mezclas y accesos no autorizados.
+          </p>
+        </div>
+
+        <div class="reveal warehouse-grid mt-12 rounded-[2rem] border border-white bg-white/75 p-5 shadow-soft backdrop-blur sm:p-8">
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-[.22em] text-cyan-700">
+                Segregación obligatoria
+              </p>
+              <h3 class="text-2xl font-black text-slate-900">
+                Áreas del almacén farmacéutico
+              </h3>
+            </div>
+
+            <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+              Pulse cada área
+            </span>
+          </div>
+
+          <div class="grid min-h-[470px] grid-cols-2 gap-3 sm:grid-cols-3">
+            <button data-zone="recepcion" class="zone rounded-xl border-2 border-cyan-200 bg-cyan-50 p-4 text-left transition hover:scale-[1.03]">
+              <span class="text-2xl">🚚</span>
+              <strong class="mt-2 block text-cyan-950">Recepción</strong>
+              <small class="text-cyan-700">Descarga e inspección</small>
+            </button>
+
+            <button data-zone="cuarentena" class="zone rounded-xl border-2 border-amber-200 bg-amber-50 p-4 text-left transition hover:scale-[1.03]">
+              <span class="text-2xl">⏳</span>
+              <strong class="mt-2 block text-amber-950">Cuarentena</strong>
+              <small class="text-amber-700">Bloqueo de producto</small>
+            </button>
+
+            <button data-zone="disponible" class="zone rounded-xl border-2 border-emerald-200 bg-emerald-50 p-4 text-left transition hover:scale-[1.03]">
+              <span class="text-2xl">📦</span>
+              <strong class="mt-2 block text-emerald-950">Disponible</strong>
+              <small class="text-emerald-700">Inventario liberado</small>
+            </button>
+
+            <button data-zone="frio" class="zone rounded-xl border-2 border-blue-200 bg-blue-50 p-4 text-left transition hover:scale-[1.03]">
+              <span class="text-2xl">❄️</span>
+              <strong class="mt-2 block text-blue-950">Cadena de frío</strong>
+              <small class="text-blue-700">Condición controlada</small>
+            </button>
+
+            <button data-zone="picking" class="zone rounded-xl border-2 border-violet-200 bg-violet-50 p-4 text-left transition hover:scale-[1.03]">
+              <span class="text-2xl">🧾</span>
+              <strong class="mt-2 block text-violet-950">Picking</strong>
+              <small class="text-violet-700">Preparación y control</small>
+            </button>
+
+            <button data-zone="despacho" class="zone rounded-xl border-2 border-sky-200 bg-sky-50 p-4 text-left transition hover:scale-[1.03]">
+              <span class="text-2xl">✅</span>
+              <strong class="mt-2 block text-sky-950">Despacho</strong>
+              <small class="text-sky-700">Consolidación y salida</small>
+            </button>
+
+            <button data-zone="devoluciones" class="zone rounded-xl border-2 border-orange-200 bg-orange-50 p-4 text-left transition hover:scale-[1.03]">
+              <span class="text-2xl">↩️</span>
+              <strong class="mt-2 block text-orange-950">Devoluciones</strong>
+              <small class="text-orange-700">Producto bloqueado</small>
+            </button>
+
+            <button data-zone="noConforme" class="zone rounded-xl border-2 border-rose-200 bg-rose-50 p-4 text-left transition hover:scale-[1.03]">
+              <span class="text-2xl">⛔</span>
+              <strong class="mt-2 block text-rose-950">No conformes</strong>
+              <small class="text-rose-700">Rechazados y vencidos</small>
+            </button>
+
+            <button data-zone="recall" class="zone col-span-2 rounded-xl border-2 border-fuchsia-200 bg-fuchsia-50 p-4 text-left transition hover:scale-[1.02] sm:col-span-1">
+              <span class="text-2xl">🔎</span>
+              <strong class="mt-2 block text-fuchsia-950">Recall</strong>
+              <small class="text-fuchsia-700">Producto retirado</small>
+            </button>
+          </div>
+        </div>
+
+        <div id="facilityGrid" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <section id="procedimientos" class="bg-white/70 px-5 py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="reveal max-w-4xl">
+          <p class="font-bold uppercase tracking-[.2em] text-cyan-700">
+            Sección IV · Procedimientos operativos
+          </p>
+
+          <h2 class="mt-3 text-3xl font-black text-slate-900 sm:text-5xl">
+            Flujo controlado del medicamento
+          </h2>
+
+          <p class="mt-5 text-lg leading-8 text-slate-600">
+            El estado físico deberá coincidir con el estado registrado en el sistema.
+            Ningún movimiento podrá realizarse sin autorización y registro.
+          </p>
+        </div>
+
+        <div id="processTimeline" class="mx-auto mt-14 max-w-5xl"></div>
+
+        <div class="reveal mt-14 rounded-2xl border border-rose-200 bg-rose-50 p-6 sm:p-9">
+          <div class="grid items-center gap-8 lg:grid-cols-[1fr_.8fr]">
+            <div>
+              <p class="text-sm font-bold uppercase tracking-widest text-rose-700">
+                Prohibición
+              </p>
+
+              <h3 class="mt-2 text-2xl font-black text-rose-950">
+                No despachar productos bloqueados
+              </h3>
+
+              <p class="mt-4 leading-7 text-rose-900/80">
+                Está prohibido vender, asignar, preparar, trasladar o despachar
+                productos en cuarentena, rechazados, vencidos, devueltos,
+                sospechosos o retirados.
+              </p>
+            </div>
+
+            <button
+              onclick="openModal('excepciones')"
+              class="rounded-xl bg-rose-700 px-6 py-4 font-bold text-white shadow-lg transition hover:bg-rose-800"
+            >
+              Consultar manejo de excepciones
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="transporte" class="px-5 py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="reveal max-w-4xl">
+          <p class="font-bold uppercase tracking-[.2em] text-orange-700">
+            Sección V · Distribución y transporte
+          </p>
+
+          <h2 class="mt-3 text-3xl font-black text-slate-900 sm:text-5xl">
+            Conservación durante el traslado y la entrega
+          </h2>
+
+          <p class="mt-5 text-lg leading-8 text-slate-600">
+            Los medicamentos deberán transportarse bajo condiciones que mantengan
+            su integridad, seguridad, identificación, trazabilidad y temperatura autorizada.
+          </p>
+        </div>
+
+        <div class="reveal mt-12 grid gap-6 lg:grid-cols-2">
+          <article class="rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 to-white p-7 shadow-soft">
+            <div class="flex items-center gap-4">
+              <span class="rounded-xl bg-orange-500 p-3 text-3xl text-white">🚛</span>
+              <div>
+                <p class="text-sm font-bold uppercase tracking-widest text-orange-700">
+                  Condiciones obligatorias
+                </p>
+                <h3 class="text-2xl font-black text-orange-950">
+                  Vehículo y ruta
+                </h3>
+              </div>
+            </div>
+
+            <div id="transportGrid" class="mt-7 grid gap-3 sm:grid-cols-2"></div>
+          </article>
+
+          <article class="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-7 shadow-soft">
+            <div class="flex items-center gap-4">
+              <span class="rounded-xl bg-blue-600 p-3 text-3xl text-white">✍️</span>
+              <div>
+                <p class="text-sm font-bold uppercase tracking-widest text-blue-700">
+                  Evidencia obligatoria
+                </p>
+                <h3 class="text-2xl font-black text-blue-950">
+                  Prueba de entrega
+                </h3>
+              </div>
+            </div>
+
+            <div id="deliveryGrid" class="mt-7 grid gap-3 sm:grid-cols-2"></div>
+          </article>
+        </div>
+
+        <div class="reveal mt-10 rounded-2xl bg-navy p-7 text-white shadow-soft sm:p-9">
+          <p class="text-sm font-bold uppercase tracking-widest text-cyan-300">
+            Incidente durante el transporte
+          </p>
+
+          <h3 class="mt-3 text-3xl font-black">
+            Accidente, robo, retraso o pérdida de refrigeración
+          </h3>
+
+          <div class="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="rounded-xl bg-white/10 p-4">1. Proteger al personal y la carga.</div>
+            <div class="rounded-xl bg-white/10 p-4">2. Informar inmediatamente.</div>
+            <div class="rounded-xl bg-white/10 p-4">3. Registrar hora y condición.</div>
+            <div class="rounded-xl bg-white/10 p-4">4. Bloquear el producto afectado.</div>
+            <div class="rounded-xl bg-white/10 p-4">5. Recuperar los datos ambientales.</div>
+            <div class="rounded-xl bg-white/10 p-4">6. Evaluar y documentar la decisión.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calidad" class="bg-gradient-to-b from-slate-900 to-navy px-5 py-24 text-white">
+      <div class="mx-auto max-w-7xl">
+        <div class="reveal max-w-4xl">
+          <p class="font-bold uppercase tracking-[.2em] text-cyan-300">
+            Sección VI · Sistema de calidad
+          </p>
+
+          <h2 class="mt-3 text-3xl font-black sm:text-5xl">
+            Desviaciones, devoluciones, retiros y CAPA
+          </h2>
+
+          <p class="mt-5 text-lg leading-8 text-slate-300">
+            Toda condición que pueda afectar la calidad deberá ser registrada,
+            investigada, evaluada y cerrada mediante una decisión autorizada.
+          </p>
+        </div>
+
+        <div id="qualityGrid" class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+        <div class="reveal mt-12 grid gap-6 lg:grid-cols-2">
+          <article class="rounded-2xl border border-white/10 bg-white/5 p-7 backdrop-blur">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-sm font-bold uppercase tracking-widest text-blue-300">
+                  Excursión de temperatura
+                </p>
+                <h3 class="mt-2 text-2xl font-black">Respuesta obligatoria</h3>
+              </div>
+
+              <span class="pulse-node rounded-full bg-blue-500 p-4 text-2xl">❄️</span>
+            </div>
+
+            <ol class="mt-7 space-y-3 text-sm text-slate-200">
+              <li class="rounded-xl bg-white/5 p-3"><strong class="text-blue-300">01.</strong> Detectar y registrar la alarma.</li>
+              <li class="rounded-xl bg-white/5 p-3"><strong class="text-blue-300">02.</strong> Identificar y bloquear los productos.</li>
+              <li class="rounded-xl bg-white/5 p-3"><strong class="text-blue-300">03.</strong> Recuperar los registros ambientales.</li>
+              <li class="rounded-xl bg-white/5 p-3"><strong class="text-blue-300">04.</strong> Determinar mínima, máxima y duración.</li>
+              <li class="rounded-xl bg-white/5 p-3"><strong class="text-blue-300">05.</strong> Evaluar el impacto técnico.</li>
+              <li class="rounded-xl bg-white/5 p-3"><strong class="text-blue-300">06.</strong> Documentar decisión, CAPA y cierre.</li>
+            </ol>
+          </article>
+
+          <article class="rounded-2xl border border-white/10 bg-white/5 p-7 backdrop-blur">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-sm font-bold uppercase tracking-widest text-rose-300">
+                  Desviaciones
+                </p>
+                <h3 class="mt-2 text-2xl font-black">Clasificación por riesgo</h3>
+              </div>
+
+              <span class="pulse-node rounded-full bg-rose-500 p-4 text-2xl">⚠️</span>
+            </div>
+
+            <div class="mt-7 space-y-4">
+              <div class="rounded-xl bg-white/5 p-4">
+                <div class="flex justify-between text-sm">
+                  <span>Crítica</span>
+                  <span class="font-bold text-rose-300">Riesgo directo</span>
+                </div>
+                <div class="mt-2 h-2 rounded-full bg-white/10">
+                  <div class="h-full w-full rounded-full bg-rose-500"></div>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-white/5 p-4">
+                <div class="flex justify-between text-sm">
+                  <span>Mayor</span>
+                  <span class="font-bold text-amber-300">Riesgo significativo</span>
+                </div>
+                <div class="mt-2 h-2 rounded-full bg-white/10">
+                  <div class="h-full w-3/4 rounded-full bg-amber-400"></div>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-white/5 p-4">
+                <div class="flex justify-between text-sm">
+                  <span>Menor</span>
+                  <span class="font-bold text-cyan-300">Riesgo limitado</span>
+                </div>
+                <div class="mt-2 h-2 rounded-full bg-white/10">
+                  <div class="h-full w-2/5 rounded-full bg-cyan-400"></div>
+                </div>
+              </div>
+
+              <button
+                onclick="openModal('capa')"
+                class="w-full rounded-xl bg-white px-5 py-3 font-bold text-slate-900 transition hover:bg-cyan-100"
+              >
+                Consultar ciclo CAPA
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="documentacion" class="bg-white/70 px-5 py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="reveal text-center">
+          <p class="font-bold uppercase tracking-[.2em] text-violet-700">
+            Sección VII · Documentación y registros
+          </p>
+
+          <h2 class="mt-3 text-3xl font-black text-slate-900 sm:text-5xl">
+            Evidencia del cumplimiento
+          </h2>
+
+          <p class="mx-auto mt-5 max-w-3xl text-lg leading-8 text-slate-600">
+            Lo que no está documentado no puede demostrarse. Los documentos deberán
+            estar aprobados, vigentes, legibles, disponibles y protegidos contra cambios no autorizados.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <button onclick="openModal('documentos')" class="manual-card bounce-item rounded-2xl border border-cyan-200 bg-cyan-50 p-6 text-left">
+            <span class="text-4xl">📘</span>
+            <h3 class="mt-5 text-xl font-black text-cyan-950">Control documental</h3>
+            <p class="mt-3 text-sm leading-6 text-cyan-900/75">
+              Código, versión, aprobación, vigencia e historial de cambios.
+            </p>
+          </button>
+
+          <button onclick="openModal('poe')" class="manual-card bounce-item rounded-2xl border border-blue-200 bg-blue-50 p-6 text-left">
+            <span class="text-4xl">📑</span>
+            <p class="mt-4 text-4xl font-black text-blue-800">48</p>
+            <h3 class="mt-2 text-xl font-black text-blue-950">POE mínimos</h3>
+          </button>
+
+          <button onclick="openModal('registros')" class="manual-card bounce-item rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-left">
+            <span class="text-4xl">🗂️</span>
+            <p class="mt-4 text-4xl font-black text-emerald-800">39</p>
+            <h3 class="mt-2 text-xl font-black text-emerald-950">Tipos de registros</h3>
+          </button>
+
+          <button onclick="openModal('datos')" class="manual-card bounce-item rounded-2xl border border-violet-200 bg-violet-50 p-6 text-left">
+            <span class="text-4xl">💾</span>
+            <h3 class="mt-5 text-xl font-black text-violet-950">Integridad de datos</h3>
+            <p class="mt-3 text-sm leading-6 text-violet-900/75">
+              Usuarios, auditoría de cambios, respaldos y restauración.
+            </p>
+          </button>
+        </div>
+
+        <div class="reveal mt-12 rounded-2xl border border-slate-200 bg-white p-6 shadow-soft sm:p-9">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p class="text-sm font-bold uppercase tracking-widest text-cyan-700">
+                Indicadores del sistema
+              </p>
+              <h3 class="text-2xl font-black text-slate-900">
+                Seguimiento mensual
+              </h3>
+            </div>
+
+            <button
+              onclick="openModal('dashboard')"
+              class="rounded-xl bg-slate-900 px-5 py-3 font-bold text-white transition hover:bg-cyan-700"
+            >
+              Ver datos detallados
+            </button>
+          </div>
+
+          <div id="metricsGrid" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="verificacion" class="px-5 py-24">
+      <div class="mx-auto max-w-7xl">
+        <div class="reveal max-w-4xl">
+          <p class="font-bold uppercase tracking-[.2em] text-amber-700">
+            Sección VIII · Autoinspección y revisión
+          </p>
+
+          <h2 class="mt-3 text-3xl font-black text-slate-900 sm:text-5xl">
+            Verificación del cumplimiento del manual
+          </h2>
+
+          <p class="mt-5 text-lg leading-8 text-slate-600">
+            Las autoinspecciones deberán abarcar todas las áreas, procedimientos,
+            equipos, registros y responsabilidades incluidos en este manual.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <article class="manual-card bounce-item rounded-2xl border border-cyan-200 bg-cyan-50 p-6">
+            <span class="text-4xl">📄</span>
+            <h3 class="mt-5 text-xl font-black text-cyan-950">Licencia y regencia</h3>
+            <p class="mt-3 text-sm leading-6 text-cyan-900/75">
+              Actividad autorizada, dirección, regente, organigrama y cargos.
+            </p>
+          </article>
+
+          <article class="manual-card bounce-item rounded-2xl border border-blue-200 bg-blue-50 p-6">
+            <span class="text-4xl">🏬</span>
+            <h3 class="mt-5 text-xl font-black text-blue-950">Infraestructura</h3>
+            <p class="mt-3 text-sm leading-6 text-blue-900/75">
+              Áreas, segregación, seguridad, control ambiental y equipos.
+            </p>
+          </article>
+
+          <article class="manual-card bounce-item rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+            <span class="text-4xl">🔄</span>
+            <h3 class="mt-5 text-xl font-black text-emerald-950">Operaciones</h3>
+            <p class="mt-3 text-sm leading-6 text-emerald-900/75">
+              Recepción, FEFO, inventarios, picking, despacho y transporte.
+            </p>
+          </article>
+
+          <article class="manual-card bounce-item rounded-2xl border border-amber-200 bg-amber-50 p-6">
+            <span class="text-4xl">🛡️</span>
+            <h3 class="mt-5 text-xl font-black text-amber-950">Calidad</h3>
+            <p class="mt-3 text-sm leading-6 text-amber-900/75">
+              Desviaciones, CAPA, recall, capacitación y control documental.
+            </p>
+          </article>
+        </div>
+
+        <div class="reveal mt-12 rounded-[2rem] bg-gradient-to-r from-cyan-600 via-blue-600 to-emerald-600 p-8 text-white shadow-glow sm:p-12">
+          <div class="grid items-center gap-8 lg:grid-cols-[1.15fr_.85fr]">
+            <div>
+              <p class="text-sm font-bold uppercase tracking-[.2em] text-cyan-100">
+                Cumplimiento permanente
+              </p>
+
+              <h3 class="mt-3 text-3xl font-black sm:text-4xl">
+                El manual debe mantenerse vigente, aplicado y verificable
+              </h3>
+
+              <p class="mt-5 max-w-2xl leading-7 text-white/85">
+                Deberá revisarse cuando cambien la normativa, la licencia,
+                las instalaciones, los procesos, los productos o los riesgos
+                de la operación farmacéutica.
+              </p>
+            </div>
+
+            <button
+              onclick="openModal('checklist')"
+              class="rounded-xl bg-white px-6 py-4 font-black text-blue-700 shadow-lg transition hover:scale-105"
+            >
+              Abrir lista de verificación
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-navy px-5 py-10 text-center text-sm text-slate-300">
+    <p class="font-bold text-white">
+      Manual de Buenas Prácticas de Almacenamiento, Distribución y Transporte
+    </p>
+    <p class="mt-2">
+      Medicamentos y otros productos para la salud humana
+    </p>
+  </footer>
+
+  <div
+    id="modal"
+    class="modal fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-panel max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+      <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/95 px-6 py-5 backdrop-blur">
+        <div>
+          <p id="modalKicker" class="text-xs font-bold uppercase tracking-[.2em] text-cyan-700"></p>
+          <h2 id="modalTitle" class="mt-1 text-2xl font-black text-slate-900"></h2>
+        </div>
+
+        <button
+          id="closeModal"
+          class="rounded-xl bg-slate-100 px-4 py-2 text-xl font-black text-slate-600 transition hover:bg-rose-100 hover:text-rose-700"
+          aria-label="Cerrar ventana"
+        >
+          ×
+        </button>
+      </div>
+
+      <div id="modalContent" class="p-6 sm:p-8"></div>
+    </div>
+  </div>
+
+  <script>
+    const manualData = {
+      included: [
+        "Recepción de medicamentos",
+        "Inspección del vehículo y la carga",
+        "Cuarentena y cambio de estado",
+        "Almacenamiento bajo condiciones controladas",
+        "Control de inventarios y FEFO",
+        "Preparación y verificación de pedidos",
+        "Despacho y distribución",
+        "Transporte y prueba de entrega"
+      ],
+
+      excluded: [
+        "Fabricación",
+        "Reenvasado",
+        "Fraccionamiento",
+        "Reetiquetado",
+        "Reacondicionamiento",
+        "Dispensación",
+        "Destrucción dentro del establecimiento",
+        "Productos no incluidos en la licencia"
+      ],
+
+      roles: [
+        {
+          icon: "🏢",
+          title: "Alta dirección",
+          text: "Proporcionar recursos, asegurar la vigencia de las licencias, aprobar el manual y respaldar el sistema de calidad."
+        },
+        {
+          icon: "⚕️",
+          title: "Regente farmacéutico",
+          text: "Ejercer supervisión técnica, aprobar procedimientos, evaluar productos y detener el despacho de productos no aptos."
+        },
+        {
+          icon: "🛡️",
+          title: "Responsable de calidad",
+          text: "Controlar documentos, capacitación, desviaciones, CAPA, proveedores, autoinspecciones y tendencias."
+        },
+        {
+          icon: "📊",
+          title: "Administrador de bodega",
+          text: "Planificar recepciones, despachos, recursos, inventarios, espacios y cumplimiento operativo."
+        },
+        {
+          icon: "🧭",
+          title: "Supervisor de bodega",
+          text: "Asignar tareas y verificar recepción, almacenamiento, FEFO, picking, limpieza y despacho."
+        },
+        {
+          icon: "👷",
+          title: "Operadores",
+          text: "Cumplir los procedimientos, inspeccionar productos, registrar datos y respetar los estados del inventario."
+        },
+        {
+          icon: "🚛",
+          title: "Transportistas",
+          text: "Mantener la limpieza, seguridad, integridad, trazabilidad y condiciones ambientales durante el traslado."
+        },
+        {
+          icon: "🧑‍🔧",
+          title: "Contratistas",
+          text: "Cumplir los controles de acceso, seguridad, higiene y protección de los productos."
+        },
+        {
+          icon: "👥",
+          title: "Todo el personal",
+          text: "Reportar daños, diferencias, desviaciones, accesos no autorizados y cualquier riesgo para el medicamento."
+        }
+      ],
+
+      facilities: [
+        {
+          icon: "🏗️",
+          title: "Infraestructura",
+          text: "Capacidad suficiente, flujo ordenado y protección contra lluvia, sol, polvo, contaminación y plagas."
+        },
+        {
+          icon: "🧱",
+          title: "Pisos, paredes y techos",
+          text: "Superficies íntegras, resistentes, impermeables, limpias y sin humedad o filtraciones."
+        },
+        {
+          icon: "🗄️",
+          title: "Racks y pallets",
+          text: "Capacidad identificada, anclaje, protección contra impactos e inspección periódica."
+        },
+        {
+          icon: "🌡️",
+          title: "Control ambiental",
+          text: "Sensores técnicamente ubicados, límites de alerta, alarmas, registros y análisis de tendencias."
+        },
+        {
+          icon: "🎯",
+          title: "Calibración",
+          text: "Instrumentos calibrados con patrones trazables, tolerancias y certificados revisados."
+        },
+        {
+          icon: "🔧",
+          title: "Mantenimiento",
+          text: "Programa preventivo y correctivo para climatización, racks, alarmas, montacargas y vehículos."
+        },
+        {
+          icon: "🧼",
+          title: "Limpieza",
+          text: "Frecuencia, método, productos permitidos, concentración, responsables y registros."
+        },
+        {
+          icon: "🐜",
+          title: "Control de plagas",
+          text: "Proveedor autorizado, mapa de dispositivos, informes, tendencias y acciones correctivas."
+        },
+        {
+          icon: "🔐",
+          title: "Seguridad y acceso",
+          text: "Lista de autorizados, control de llaves, CCTV, visitantes acompañados y áreas restringidas."
+        }
+      ],
+
+      procedures: [
+        {
+          number: "01",
+          icon: "📅",
+          title: "Programación de la recepción",
+          text: "Registrar fecha, hora, proveedor, transportista, vehículo, pallets, productos, documentación y condiciones especiales.",
+          controls: [
+            "Ventana de recepción confirmada",
+            "Personal y equipos disponibles",
+            "Espacio de descarga preparado",
+            "Condiciones ambientales comunicadas"
+          ]
+        },
+        {
+          number: "02",
+          icon: "🚚",
+          title: "Inspección del vehículo",
+          text: "Verificar limpieza, humedad, olores, plagas, integridad, puertas, sellos, temperatura y cargas incompatibles.",
+          controls: [
+            "Vehículo identificado",
+            "Sello registrado",
+            "Temperatura revisada",
+            "Ausencia de contaminación"
+          ]
+        },
+        {
+          number: "03",
+          icon: "📦",
+          title: "Descarga e inspección",
+          text: "Revisar pallets, cajas, golpes, humedad, contaminación, cantidades y correspondencia documental.",
+          controls: [
+            "Producto fuera del piso",
+            "Empaque íntegro",
+            "Lote y vencimiento legibles",
+            "Discrepancias fotografiadas"
+          ]
+        },
+        {
+          number: "04",
+          icon: "📋",
+          title: "Revisión documental",
+          text: "Comparar la orden, transporte, lista de empaque, factura, producto, presentación, cantidad, lote y vencimiento.",
+          controls: [
+            "Documentación completa",
+            "Producto coincidente",
+            "Cantidad confirmada",
+            "Certificados disponibles"
+          ]
+        },
+        {
+          number: "05",
+          icon: "⏳",
+          title: "Cuarentena",
+          text: "Mantener el producto bloqueado física y electrónicamente hasta completar la revisión y recibir autorización.",
+          controls: [
+            "Sin asignación",
+            "Sin venta",
+            "Sin picking",
+            "Sin despacho"
+          ]
+        },
+        {
+          number: "06",
+          icon: "🔓",
+          title: "Cambio de estado",
+          text: "Registrar producto, lote, cantidad, estado anterior, estado nuevo, fecha, hora, motivo, usuario y autorización.",
+          controls: [
+            "Usuario autorizado",
+            "Motivo documentado",
+            "Trazabilidad del cambio",
+            "Estados compatibles"
+          ]
+        },
+        {
+          number: "07",
+          icon: "🏬",
+          title: "Almacenamiento",
+          text: "Asignar ubicación según condición ambiental, compatibilidad, lote, vencimiento, rotación, peso y riesgo.",
+          controls: [
+            "Ubicación registrada",
+            "Separación del piso y paredes",
+            "Capacidad del rack respetada",
+            "Condición ambiental controlada"
+          ]
+        },
+        {
+          number: "08",
+          icon: "🔄",
+          title: "FEFO e inventarios",
+          text: "Priorizar el lote con vencimiento más próximo y mantener exactitud entre el inventario físico y el sistema.",
+          controls: [
+            "Alertas de vencimiento",
+            "Conteos cíclicos",
+            "Ajustes autorizados",
+            "Diferencias investigadas"
+          ]
+        },
+        {
+          number: "09",
+          icon: "🧾",
+          title: "Preparación de pedidos",
+          text: "Seleccionar el producto, lote, vencimiento y cantidad indicados en el pedido autorizado.",
+          controls: [
+            "Pedido autorizado",
+            "Aplicación de FEFO",
+            "Lote correcto",
+            "Pedidos segregados"
+          ]
+        },
+        {
+          number: "10",
+          icon: "🔍",
+          title: "Verificación y empaque",
+          text: "Comprobar independientemente el producto preparado y utilizar embalaje compatible.",
+          controls: [
+            "Producto correcto",
+            "Cantidad correcta",
+            "Lote correcto",
+            "Embalaje íntegro"
+          ]
+        },
+        {
+          number: "11",
+          icon: "✅",
+          title: "Despacho",
+          text: "Confirmar el estado disponible, consolidar el pedido, revisar el vehículo y registrar la salida.",
+          controls: [
+            "Producto disponible",
+            "Vehículo aprobado",
+            "Documentación completa",
+            "Salida registrada"
+          ]
+        }
+      ],
+
+      transport: [
+        "Vehículo limpio y en buen estado",
+        "Protección contra lluvia, sol y polvo",
+        "Estiba segura",
+        "Condiciones ambientales controladas",
+        "Ausencia de cargas incompatibles",
+        "Ruta y duración definidas",
+        "Paradas autorizadas",
+        "Responsables identificados",
+        "Comunicación disponible",
+        "Contingencia establecida"
+      ],
+
+      delivery: [
+        "Destinatario autorizado",
+        "Identidad verificada",
+        "Establecimiento confirmado",
+        "Producto y cantidad revisados",
+        "Integridad del embalaje",
+        "Fecha y hora",
+        "Temperatura cuando aplique",
+        "Nombre y firma",
+        "Observaciones",
+        "Vinculación con pedido y lote"
+      ],
+
+      quality: [
+        {
+          icon: "↩️",
+          title: "Devoluciones",
+          text: "Autorizar, registrar, segregar, bloquear, inspeccionar y evaluar antes de decidir.",
+          modal: "returns"
+        },
+        {
+          icon: "⛔",
+          title: "Vencidos y rechazados",
+          text: "Identificar, bloquear, inventariar, restringir y gestionar mediante instrucción documentada.",
+          modal: "nonConforming"
+        },
+        {
+          icon: "🔎",
+          title: "Retiro de mercado",
+          text: "Bloquear existencias, detener despachos, localizar destinatarios, recuperar y conciliar.",
+          modal: "recall"
+        },
+        {
+          icon: "🕵️",
+          title: "Productos sospechosos",
+          text: "Segregar, conservar evidencia, informar y esperar instrucciones antes de disponer.",
+          modal: "suspected"
+        },
+        {
+          icon: "🌡️",
+          title: "Excursiones",
+          text: "Bloquear, recuperar datos, investigar, evaluar técnicamente y documentar la decisión.",
+          modal: "excursion"
+        },
+        {
+          icon: "⚠️",
+          title: "Desviaciones y CAPA",
+          text: "Investigar la causa, establecer acciones, responsables, plazos y verificar la eficacia.",
+          modal: "capa"
+        },
+        {
+          icon: "💬",
+          title: "Quejas y reclamos",
+          text: "Registrar, clasificar, investigar, responder, cerrar y analizar tendencias.",
+          modal: "complaints"
+        },
+        {
+          icon: "🤝",
+          title: "Proveedores",
+          text: "Evaluar autorización, capacidad, experiencia, recursos, procedimientos y desempeño.",
+          modal: "suppliers"
+        },
+        {
+          icon: "🚨",
+          title: "Continuidad operativa",
+          text: "Mantener respuestas documentadas ante fallas, emergencias y desastres.",
+          modal: "contingency"
+        }
+      ],
+
+      metrics: [
+        {
+          name: "Cumplimiento de temperatura",
+          value: 99.4,
+          target: 99,
+          unit: "%",
+          color: "#06b6d4",
+          detail: "2,368 de 2,382 registros se mantuvieron dentro de los límites establecidos."
+        },
+        {
+          name: "Exactitud de inventario",
+          value: 99.1,
+          target: 98.5,
+          unit: "%",
+          color: "#2563eb",
+          detail: "41,274 unidades correctas de 41,650 unidades verificadas."
+        },
+        {
+          name: "Exactitud de picking",
+          value: 98.7,
+          target: 99,
+          unit: "%",
+          color: "#8b5cf6",
+          detail: "1,226 pedidos sin error de 1,242 pedidos preparados."
+        },
+        {
+          name: "Cumplimiento FEFO",
+          value: 99.6,
+          target: 99,
+          unit: "%",
+          color: "#10b981",
+          detail: "2,711 líneas conformes de 2,722 líneas auditadas."
+        },
+        {
+          name: "Entregas conformes",
+          value: 97.8,
+          target: 98,
+          unit: "%",
+          color: "#f59e0b",
+          detail: "1,004 entregas conformes de 1,027 entregas realizadas."
+        },
+        {
+          name: "Personal capacitado",
+          value: 100,
+          target: 100,
+          unit: "%",
+          color: "#f43f5e",
+          detail: "38 de 38 colaboradores mantienen capacitación vigente."
+        },
+        {
+          name: "Equipos calibrados",
+          value: 97.5,
+          target: 100,
+          unit: "%",
+          color: "#14b8a6",
+          detail: "39 de 40 instrumentos mantienen calibración vigente."
+        },
+        {
+          name: "CAPA cerradas en plazo",
+          value: 96,
+          target: 95,
+          unit: "%",
+          color: "#0ea5e9",
+          detail: "24 de 25 acciones fueron cerradas dentro del plazo aprobado."
+        },
+        {
+          name: "Registros completos",
+          value: 99.2,
+          target: 99,
+          unit: "%",
+          color: "#6366f1",
+          detail: "3,174 registros completos de 3,200 documentos revisados."
+        }
+      ],
+
+      zones: {
+        recepcion: {
+          title: "Área de recepción",
+          items: [
+            "Protección contra lluvia, sol y polvo",
+            "Espacio para inspeccionar la carga",
+            "Separación respecto del despacho",
+            "Control de vehículos y sellos",
+            "Producto fuera del piso"
+          ]
+        },
+        cuarentena: {
+          title: "Área de cuarentena",
+          items: [
+            "Bloqueo físico o electrónico",
+            "Estado claramente identificado",
+            "Acceso limitado",
+            "Prohibición de asignación",
+            "Cambio de estado autorizado"
+          ]
+        },
+        disponible: {
+          title: "Producto disponible",
+          items: [
+            "Ubicación registrada",
+            "Rotación FEFO",
+            "Alertas de vencimiento",
+            "Control ambiental",
+            "Control por producto y lote"
+          ]
+        },
+        frio: {
+          title: "Cadena de frío",
+          items: [
+            "Área calificada",
+            "Mapeo térmico",
+            "Alarmas",
+            "Energía de respaldo",
+            "Registradores calibrados"
+          ]
+        },
+        picking: {
+          title: "Picking y verificación",
+          items: [
+            "Pedido autorizado",
+            "Control del lote",
+            "Segregación de pedidos",
+            "Verificación independiente",
+            "Embalaje compatible"
+          ]
+        },
+        despacho: {
+          title: "Área de despacho",
+          items: [
+            "Producto disponible",
+            "Consolidación protegida",
+            "Revisión documental",
+            "Vehículo inspeccionado",
+            "Salida registrada"
+          ]
+        },
+        devoluciones: {
+          title: "Área de devoluciones",
+          items: [
+            "Ingreso autorizado",
+            "Bloqueo inmediato",
+            "Evaluación de temperatura",
+            "Revisión de trazabilidad",
+            "Decisión técnica"
+          ]
+        },
+        noConforme: {
+          title: "Productos no conformes",
+          items: [
+            "Identificación visible",
+            "Segregación",
+            "Inventario independiente",
+            "Acceso restringido",
+            "Disposición autorizada"
+          ]
+        },
+        recall: {
+          title: "Producto retirado",
+          items: [
+            "Bloqueo de existencias",
+            "Detención de despachos",
+            "Recuperación",
+            "Conciliación",
+            "Custodia controlada"
+          ]
+        }
+      }
+    };
+
+    const procedureNames = [
+      "Control documental", "Capacitación", "Higiene", "Acceso",
+      "Recepción", "Inspección de vehículos", "Inspección de productos",
+      "Cuarentena", "Cambio de estado", "Ubicación", "Almacenamiento",
+      "Temperatura", "Humedad", "Mapeo térmico", "Excursiones",
+      "Calibración", "Mantenimiento", "Limpieza", "Control de plagas",
+      "FEFO", "Inventarios", "Recuentos", "Ajustes", "Próximos a vencer",
+      "Picking", "Verificación", "Empaque", "Despacho", "Transporte",
+      "Entrega", "Cadena de frío", "Devoluciones", "Rechazados",
+      "Vencidos", "Recall", "Productos sospechosos", "Desviaciones",
+      "CAPA", "Quejas", "Autoinspecciones", "Gestión de proveedores",
+      "Continuidad operativa", "Emergencias", "Gestión de residuos",
+      "Sistemas informáticos", "Control de contratistas", "Seguridad",
+      "Integridad de datos"
+    ];
+
+    const recordNames = [
+      "Recepción", "Vehículos", "Producto", "Lotes y vencimientos",
+      "Cuarentena", "Cambio de estado", "Ubicación", "Temperatura",
+      "Humedad", "Alarmas", "Excursiones", "Limpieza", "Plagas",
+      "Mantenimiento", "Calibración", "Inventarios", "Recuentos",
+      "Ajustes", "Próximos a vencer", "Picking", "Verificación",
+      "Despacho", "Transporte", "Entrega", "Devoluciones",
+      "Rechazados", "Vencidos", "Recall", "Productos sospechosos",
+      "Desviaciones", "CAPA", "Quejas", "Capacitación",
+      "Autoinspecciones", "Visitantes", "Accesos", "Emergencias",
+      "Proveedores", "Disposición y respaldo informático"
+    ];
+
+    const modalData = {
+      legal: {
+        kicker: "Referencias normativas",
+        title: "Marco legal principal",
+        content: `
+          <div class="space-y-4">
+            ${[
+              ["Ley 419 de 1 de febrero de 2024", "Regula los medicamentos y otros productos para la salud humana."],
+              ["Decreto Ejecutivo N.° 27 de 10 de mayo de 2024", "Reglamenta la Ley 419 y establece controles aplicables a la operación farmacéutica."],
+              ["Fe de Errata del Decreto Ejecutivo N.° 27", "Debe consultarse junto con el texto reglamentario."],
+              ["Resolución N.° 181 de 14 de agosto de 2025", "Regula la aprobación de las Buenas Prácticas de Almacenamiento, Distribución y Transporte."],
+              ["Guías y listas de la DNFD", "La verificación debe adaptarse a la guía de evaluación vigente."]
+            ].map(item => `
+              <div class="rounded-xl border border-cyan-100 bg-cyan-50 p-5">
+                <h3 class="font-black text-cyan-950">${item[0]}</h3>
+                <p class="mt-2 text-sm leading-6 text-cyan-900/80">${item[1]}</p>
+              </div>
+            `).join("")}
+          </div>
+
+          <p class="mt-6 rounded-xl bg-amber-50 p-5 text-sm leading-6 text-amber-950">
+            La empresa deberá mantener una matriz legal actualizada y verificar
+            periódicamente las publicaciones oficiales del MINSA y la DNFD.
+          </p>
+        `
+      },
+
+      documentos: {
+        kicker: "Control documental",
+        title: "Requisitos de los documentos",
+        content: `
+          <div class="grid gap-3 sm:grid-cols-2">
+            ${[
+              "Título", "Código", "Versión", "Fecha de vigencia",
+              "Elaboración", "Revisión", "Aprobación", "Historial de cambios",
+              "Distribución controlada", "Retiro de copias obsoletas"
+            ].map(item => `
+              <div class="rounded-xl border border-slate-200 p-4 font-bold text-slate-700">
+                ✓ ${item}
+              </div>
+            `).join("")}
+          </div>
+
+          <p class="mt-6 rounded-xl bg-amber-50 p-5 text-sm leading-6 text-amber-950">
+            Está prohibido utilizar corrector, borrar información, realizar
+            tachados ilegibles, firmar retroactivamente o completar registros
+            antes de ejecutar la actividad.
+          </p>
+        `
+      },
+
+      poe: {
+        kicker: "Procedimientos obligatorios",
+        title: "48 POE mínimos",
+        content: `
+          <div class="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
+            ${procedureNames.map((item, index) => `
+              <div class="rounded-lg bg-slate-50 p-3 text-sm font-semibold text-slate-700">
+                <span class="mr-2 text-cyan-600">${String(index + 1).padStart(2, "0")}</span>
+                ${item}
+              </div>
+            `).join("")}
+          </div>
+        `
+      },
+
+      registros: {
+        kicker: "Evidencia documentada",
+        title: "Registros mínimos",
+        content: `
+          <div class="flex flex-wrap gap-2">
+            ${recordNames.map(item => `
+              <span class="rounded-full bg-cyan-50 px-3 py-2 text-sm font-bold text-cyan-800">
+                ✓ ${item}
+              </span>
+            `).join("")}
+          </div>
+
+          <p class="mt-6 rounded-xl bg-slate-100 p-5 text-sm leading-6 text-slate-700">
+            Los periodos de conservación deberán considerar la normativa,
+            la vida útil de los productos, los contratos y la trazabilidad.
+          </p>
+        `
+      },
+
+      datos: {
+        kicker: "Sistemas informáticos",
+        title: "Integridad y respaldo de datos",
+        content: `
+          <div class="grid gap-3 sm:grid-cols-2">
+            ${[
+              "Usuarios individuales",
+              "Permisos por función",
+              "Auditoría de cambios",
+              "Control de lotes",
+              "Control de vencimientos",
+              "Control de ubicaciones",
+              "Bloqueo de estados",
+              "Restricción de ajustes",
+              "Copias de respaldo",
+              "Pruebas de restauración",
+              "Continuidad manual",
+              "Datos completos y disponibles"
+            ].map(item => `
+              <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 font-bold text-blue-950">
+                ✓ ${item}
+              </div>
+            `).join("")}
+          </div>
+        `
+      },
+
+      excepciones: {
+        kicker: "Productos bloqueados",
+        title: "Manejo fuera del flujo disponible",
+        content: `
+          <div class="space-y-4">
+            ${[
+              ["Devolución", "Autorizar → recibir → bloquear → inspeccionar → evaluar → decidir."],
+              ["Vencido o rechazado", "Identificar → segregar → inventariar → restringir → disponer."],
+              ["Retiro de mercado", "Bloquear → detener → localizar → recuperar → conciliar → cerrar."],
+              ["Producto sospechoso", "Segregar → conservar evidencia → informar → esperar instrucciones."],
+              ["Excursión", "Detectar → bloquear → recuperar datos → evaluar → decidir → CAPA."],
+              ["Incidente de transporte", "Proteger → comunicar → registrar → bloquear → investigar."]
+            ].map(item => `
+              <div class="rounded-xl border-l-4 border-rose-400 bg-rose-50 p-5">
+                <h3 class="font-black text-rose-950">${item[0]}</h3>
+                <p class="mt-2 text-sm leading-6 text-rose-900/80">${item[1]}</p>
+              </div>
+            `).join("")}
+          </div>
+        `
+      },
+
+      returns: {
+        kicker: "Devoluciones",
+        title: "Evaluación obligatoria",
+        content: createList([
+          "Autorización de la devolución",
+          "Motivo documentado",
+          "Producto, lote y vencimiento",
+          "Cantidad devuelta",
+          "Condición del empaque",
+          "Tiempo fuera de control",
+          "Condiciones ambientales",
+          "Riesgo de adulteración",
+          "Segregación y bloqueo",
+          "Decisión técnica documentada"
+        ], "orange")
+      },
+
+      nonConforming: {
+        kicker: "Producto no conforme",
+        title: "Vencidos, rechazados y dañados",
+        content: createList([
+          "Identificar claramente",
+          "Bloquear los movimientos",
+          "Segregar del inventario disponible",
+          "Inventariar por producto y lote",
+          "Restringir el acceso",
+          "Esperar instrucción documentada",
+          "Gestionar mediante proveedor autorizado",
+          "Conservar certificado de disposición"
+        ], "rose")
+      },
+
+      recall: {
+        kicker: "Retiro de mercado",
+        title: "Recuperación y conciliación",
+        content: createList([
+          "Identificar el lote",
+          "Bloquear existencias",
+          "Detener despachos",
+          "Localizar destinatarios",
+          "Recuperar productos",
+          "Registrar cantidades",
+          "Conciliar lo distribuido y recuperado",
+          "Custodiar el producto",
+          "Comunicar a las partes",
+          "Documentar el cierre"
+        ], "fuchsia")
+      },
+
+      suspected: {
+        kicker: "Producto sospechoso",
+        title: "Prevención de adulteración y falsificación",
+        content: createList([
+          "Bloquear y segregar",
+          "Evitar manipulación innecesaria",
+          "Informar al regente y a calidad",
+          "Conservar evidencia y fotografías",
+          "Comunicar al cliente",
+          "Notificar a la autoridad cuando corresponda",
+          "Esperar instrucciones antes de devolver o destruir"
+        ], "rose")
+      },
+
+      excursion: {
+        kicker: "Control ambiental",
+        title: "Investigación de excursiones",
+        content: createList([
+          "Registrar fecha y hora inicial",
+          "Registrar fecha y hora final",
+          "Determinar temperatura mínima",
+          "Determinar temperatura máxima",
+          "Calcular la duración",
+          "Identificar los productos afectados",
+          "Revisar datos de estabilidad",
+          "Evaluar exposición acumulada",
+          "Documentar la decisión",
+          "Establecer CAPA"
+        ], "blue")
+      },
+
+      capa: {
+        kicker: "Acciones correctivas y preventivas",
+        title: "Ciclo CAPA",
+        content: createList([
+          "Registrar la desviación",
+          "Aplicar acción inmediata",
+          "Clasificar el riesgo",
+          "Investigar la causa raíz",
+          "Evaluar el impacto",
+          "Definir acción correctiva",
+          "Definir acción preventiva",
+          "Asignar responsable y plazo",
+          "Verificar la ejecución",
+          "Comprobar la eficacia y cerrar"
+        ], "rose")
+      },
+
+      complaints: {
+        kicker: "Quejas y reclamos",
+        title: "Recepción, investigación y cierre",
+        content: createList([
+          "Recibir y registrar",
+          "Clasificar según el riesgo",
+          "Asignar responsable",
+          "Investigar la causa",
+          "Evaluar el impacto sanitario",
+          "Responder al reclamante",
+          "Establecer acciones",
+          "Cerrar el caso",
+          "Analizar tendencias",
+          "Informar al regente cuando afecte la calidad"
+        ], "blue")
+      },
+
+      suppliers: {
+        kicker: "Servicios contratados",
+        title: "Evaluación de proveedores",
+        content: createList([
+          "Autorización vigente",
+          "Capacidad técnica",
+          "Experiencia",
+          "Recursos",
+          "Personal competente",
+          "Procedimientos",
+          "Historial de desempeño",
+          "Acuerdo de calidad",
+          "Control de subcontratación",
+          "Reevaluación periódica"
+        ], "emerald")
+      },
+
+      contingency: {
+        kicker: "Continuidad operativa",
+        title: "Escenarios que deben controlarse",
+        content: createList([
+          "Apagón",
+          "Falla de climatización",
+          "Falla del cuarto frío",
+          "Inundación",
+          "Incendio",
+          "Filtración",
+          "Plagas",
+          "Robo",
+          "Falla informática",
+          "Pérdida de datos",
+          "Falta de personal",
+          "Accidente vehicular",
+          "Cierre de rutas",
+          "Desastre natural"
+        ], "amber")
+      },
+
+      dashboard: {
+        kicker: "Indicadores",
+        title: "Detalle del seguimiento",
+        content: `
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[600px] text-left text-sm">
+              <thead>
+                <tr class="border-b border-slate-200">
+                  <th class="p-3">Indicador</th>
+                  <th class="p-3">Resultado</th>
+                  <th class="p-3">Meta</th>
+                  <th class="p-3">Estado</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                ${manualData.metrics.map(metric => {
+                  const compliant = metric.value >= metric.target;
+                  return `
+                    <tr class="border-b border-slate-100">
+                      <td class="p-3 font-bold">${metric.name}</td>
+                      <td class="p-3">${metric.value}${metric.unit}</td>
+                      <td class="p-3">${metric.target}${metric.unit}</td>
+                      <td class="p-3">
+                        <span class="rounded-full px-2.5 py-1 text-xs font-bold ${
+                          compliant
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-amber-100 text-amber-700"
+                        }">
+                          ${compliant ? "Conforme" : "Requiere acción"}
+                        </span>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `
+      },
+
+      checklist: {
+        kicker: "Autoinspección",
+        title: "Lista de verificación general",
+        content: `
+          <div id="manualChecklist" class="grid gap-5 sm:grid-cols-2">
+            ${[
+              ["Licencia y organización", [
+                "Licencia vigente",
+                "Actividad autorizada",
+                "Regente designado",
+                "Organigrama",
+                "Descripciones de cargo",
+                "Manual vigente"
+              ]],
+              ["Infraestructura", [
+                "Recepción",
+                "Cuarentena",
+                "Producto disponible",
+                "Devoluciones",
+                "No conformes",
+                "Picking y despacho",
+                "Cadena de frío",
+                "Seguridad"
+              ]],
+              ["Control ambiental", [
+                "Mapeo térmico",
+                "Sensores",
+                "Alarmas",
+                "Calibraciones",
+                "Registros",
+                "Excursiones",
+                "Respaldo",
+                "Contingencia"
+              ]],
+              ["Operaciones", [
+                "Recepción documentada",
+                "Cambio de estado",
+                "Ubicaciones",
+                "FEFO",
+                "Inventarios",
+                "Picking",
+                "Despacho",
+                "Transporte",
+                "Entrega"
+              ]],
+              ["Sistema de calidad", [
+                "Desviaciones",
+                "CAPA",
+                "Quejas",
+                "Recall",
+                "Autoinspecciones",
+                "Proveedores",
+                "Capacitación",
+                "Integridad de datos"
+              ]]
+            ].map(group => `
+              <div class="rounded-xl border border-slate-200 p-5">
+                <h3 class="font-black text-cyan-800">${group[0]}</h3>
+                <div class="mt-3 space-y-2">
+                  ${group[1].map(item => `
+                    <label class="flex cursor-pointer items-center gap-3 text-sm text-slate-700">
+                      <input type="checkbox" class="manual-check h-4 w-4 accent-cyan-600">
+                      <span>${item}</span>
+                    </label>
+                  `).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="mt-6 rounded-xl bg-slate-900 p-5 text-white">
+            <div class="flex items-center justify-between gap-4">
+              <span class="font-bold">Cumplimiento verificado</span>
+              <span id="checklistResult" class="text-2xl font-black text-cyan-300">0%</span>
+            </div>
+
+            <div class="mt-3 h-3 overflow-hidden rounded-full bg-white/10">
+              <div
+                id="checklistBar"
+                class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500"
+                style="width:0"
+              ></div>
+            </div>
+          </div>
+        `
+      }
+    };
+
+    function createList(items, color) {
+      const styles = {
+        orange: "border-orange-100 bg-orange-50 text-orange-950",
+        rose: "border-rose-100 bg-rose-50 text-rose-950",
+        fuchsia: "border-fuchsia-100 bg-fuchsia-50 text-fuchsia-950",
+        blue: "border-blue-100 bg-blue-50 text-blue-950",
+        emerald: "border-emerald-100 bg-emerald-50 text-emerald-950",
+        amber: "border-amber-100 bg-amber-50 text-amber-950"
+      };
+
+      return `
+        <div class="grid gap-3 sm:grid-cols-2">
+          ${items.map(item => `
+            <div class="rounded-xl border p-4 font-bold ${styles[color]}">
+              ✓ ${item}
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderManual() {
+      document.getElementById("includedScope").innerHTML =
+        manualData.included.map(item => `
+          <div class="rounded-xl border border-emerald-100 bg-white/75 p-4 text-sm font-semibold text-emerald-950">
+            ✓ ${item}
+          </div>
+        `).join("");
+
+      document.getElementById("excludedScope").innerHTML =
+        manualData.excluded.map(item => `
+          <div class="rounded-xl border border-rose-100 bg-white/75 p-4 text-sm font-semibold text-rose-950">
+            × ${item}
+          </div>
+        `).join("");
+
+      document.getElementById("rolesGrid").innerHTML =
+        manualData.roles.map(role => `
+          <article class="manual-card reveal rounded-2xl border border-slate-200 bg-white p-6">
+            <span class="inline-flex rounded-xl bg-cyan-50 p-3 text-3xl">${role.icon}</span>
+            <h3 class="mt-4 text-xl font-black text-slate-900">${role.title}</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-600">${role.text}</p>
+          </article>
+        `).join("");
+
+      document.getElementById("facilityGrid").innerHTML =
+        manualData.facilities.map(item => `
+          <article class="manual-card bounce-item rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="text-3xl">${item.icon}</span>
+            <h3 class="mt-4 text-xl font-black text-slate-900">${item.title}</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-600">${item.text}</p>
+          </article>
+        `).join("");
+
+      document.getElementById("processTimeline").innerHTML =
+        manualData.procedures.map((item, index) => `
+          <article class="flow-step reveal relative grid grid-cols-[54px_1fr] gap-5 pb-9">
+            <div class="pulse-node relative z-10 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 text-xl text-white shadow-lg">
+              ${item.icon}
+            </div>
+
+            <div class="manual-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs font-black uppercase tracking-widest text-cyan-600">
+                    Procedimiento ${item.number}
+                  </span>
+                  <h3 class="mt-1 text-xl font-black text-slate-900 sm:text-2xl">
+                    ${item.title}
+                  </h3>
+                </div>
+
+                <button
+                  onclick="openProcedure(${index})"
+                  class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-cyan-100 hover:text-cyan-800"
+                >
+                  Consultar controles
+                </button>
+              </div>
+
+              <p class="mt-3 leading-7 text-slate-600">${item.text}</p>
+            </div>
+          </article>
+        `).join("");
+
+      document.getElementById("transportGrid").innerHTML =
+        manualData.transport.map(item => `
+          <div class="rounded-xl border border-orange-100 bg-white/75 p-4 text-sm font-bold text-orange-950">
+            ✓ ${item}
+          </div>
+        `).join("");
+
+      document.getElementById("deliveryGrid").innerHTML =
+        manualData.delivery.map(item => `
+          <div class="rounded-xl border border-blue-100 bg-white/75 p-4 text-sm font-bold text-blue-950">
+            ✓ ${item}
+          </div>
+        `).join("");
+
+      document.getElementById("qualityGrid").innerHTML =
+        manualData.quality.map(item => `
+          <button
+            onclick="openModal('${item.modal}')"
+            class="manual-card reveal rounded-2xl border border-white/10 bg-white/5 p-6 text-left backdrop-blur"
+          >
+            <span class="text-3xl">${item.icon}</span>
+            <h3 class="mt-4 text-xl font-black">${item.title}</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-300">${item.text}</p>
+            <span class="mt-5 inline-block text-sm font-bold text-cyan-300">
+              Consultar requisitos →
+            </span>
+          </button>
+        `).join("");
+
+      document.getElementById("metricsGrid").innerHTML =
+        manualData.metrics.map((metric, index) => {
+          const compliant = metric.value >= metric.target;
+
+          return `
+            <button
+              onclick="openMetric(${index})"
+              class="bounce-item manual-card rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm"
+            >
+              <div class="flex items-start justify-between gap-4">
+                <p class="font-bold text-slate-700">${metric.name}</p>
+                <span class="rounded-full px-2.5 py-1 text-xs font-black ${
+                  compliant
+                    ? "bg-emerald-100 text-emerald-700"
+                    : "bg-amber-100 text-amber-700"
+                }">
+                  ${compliant ? "Conforme" : "Atención"}
+                </span>
+              </div>
+
+              <p class="mt-5 text-4xl font-black" style="color:${metric.color}">
+                ${metric.value}${metric.unit}
+              </p>
+
+              <div class="mt-5 h-2 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  class="metric-bar h-full rounded-full"
+                  style="--value:${Math.min(metric.value, 100)}%;background:${metric.color}"
+                ></div>
+              </div>
+
+              <p class="mt-3 text-xs font-semibold text-slate-500">
+                Meta interna: ${metric.target}${metric.unit}
+              </p>
+            </button>
+          `;
+        }).join("");
+    }
+
+    function openModal(key) {
+      const item = modalData[key];
+      if (!item) return;
+
+      document.getElementById("modalKicker").textContent = item.kicker;
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalContent").innerHTML = item.content;
+      document.getElementById("modal").classList.add("open");
+      document.body.style.overflow = "hidden";
+
+      if (key === "checklist") {
+        setTimeout(setupChecklist, 0);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function openProcedure(index) {
+      const item = manualData.procedures[index];
+
+      modalData.dynamicProcedure = {
+        kicker: `Procedimiento ${item.number}`,
+        title: item.title,
+        content: `
+          <p class="rounded-xl bg-cyan-50 p-5 leading-7 text-cyan-950">
+            ${item.text}
+          </p>
+
+          <h3 class="mt-6 text-lg font-black text-slate-900">
+            Controles obligatorios
+          </h3>
+
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            ${item.controls.map(control => `
+              <div class="rounded-xl border border-slate-200 p-4 font-bold text-slate-700">
+                ✓ ${control}
+              </div>
+            `).join("")}
+          </div>
+        `
+      };
+
+      openModal("dynamicProcedure");
+    }
+
+    function openMetric(index) {
+      const metric = manualData.metrics[index];
+
+      modalData.dynamicMetric = {
+        kicker: "Indicador de cumplimiento",
+        title: metric.name,
+        content: `
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div class="rounded-xl bg-slate-900 p-6 text-white">
+              <p class="text-sm text-slate-300">Resultado</p>
+              <p class="mt-2 text-5xl font-black" style="color:${metric.color}">
+                ${metric.value}${metric.unit}
+              </p>
+            </div>
+
+            <div class="rounded-xl bg-cyan-50 p-6">
+              <p class="text-sm text-cyan-800">Meta interna</p>
+              <p class="mt-2 text-5xl font-black text-cyan-950">
+                ${metric.target}${metric.unit}
+              </p>
+            </div>
+          </div>
+
+          <p class="mt-5 rounded-xl border border-slate-200 p-5 leading-7 text-slate-700">
+            ${metric.detail}
+          </p>
+
+          <p class="mt-4 text-sm leading-6 text-slate-500">
+            Las metas deberán aprobarse internamente y revisarse según el riesgo,
+            la tendencia y la eficacia de los controles.
+          </p>
+        `
+      };
+
+      openModal("dynamicMetric");
+    }
+
+    function openZone(key) {
+      const zone = manualData.zones[key];
+
+      modalData.dynamicZone = {
+        kicker: "Segregación de áreas",
+        title: zone.title,
+        content: `
+          <div class="grid gap-3">
+            ${zone.items.map(item => `
+              <div class="rounded-xl border border-cyan-100 bg-cyan-50 p-5 font-bold text-cyan-950">
+                ✓ ${item}
+              </div>
+            `).join("")}
+          </div>
+        `
+      };
+
+      openModal("dynamicZone");
+    }
+
+    function setupChecklist() {
+      const checks = [...document.querySelectorAll(".manual-check")];
+      const result = document.getElementById("checklistResult");
+      const bar = document.getElementById("checklistBar");
+
+      function updateChecklist() {
+        const completed = checks.filter(check => check.checked).length;
+        const percentage = checks.length
+          ? Math.round((completed / checks.length) * 100)
+          : 0;
+
+        result.textContent = `${percentage}%`;
+        bar.style.width = `${percentage}%`;
+      }
+
+      checks.forEach(check => {
+        check.addEventListener("change", updateChecklist);
+      });
+
+      updateChecklist();
+    }
+
+    function goToSection(id) {
+      document.getElementById(id).scrollIntoView({
+        behavior: "smooth"
+      });
+    }
+
+    renderManual();
+
+    document.querySelectorAll(".zone").forEach(zone => {
+      zone.addEventListener("click", () => {
+        openZone(zone.dataset.zone);
+      });
+    });
+
+    document.querySelectorAll(".nav-dot").forEach(dot => {
+      dot.addEventListener("click", () => {
+        goToSection(dot.dataset.target);
+      });
+    });
+
+    document.getElementById("closeModal").addEventListener("click", closeModal);
+
+    document.getElementById("modal").addEventListener("click", event => {
+      if (event.target.id === "modal") {
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeModal();
+      }
+    });
+
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.14
+    });
+
+    const bounceObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const siblings = [
+            ...entry.target.parentElement.querySelectorAll(".bounce-item")
+          ];
+
+          const index = Math.max(0, siblings.indexOf(entry.target));
+          entry.target.style.animationDelay = `${Math.min(index * 90, 540)}ms`;
+          entry.target.classList.add("bounce-in", "visible");
+          bounceObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.18
+    });
+
+    document.querySelectorAll(".reveal").forEach(element => {
+      revealObserver.observe(element);
+    });
+
+    document.querySelectorAll(".bounce-item").forEach(element => {
+      bounceObserver.observe(element);
+    });
+
+    const sectionIds = [
+      "portada",
+      "disposiciones",
+      "responsabilidades",
+      "instalaciones",
+      "procedimientos",
+      "transporte",
+      "calidad",
+      "documentacion",
+      "verificacion"
+    ];
+
+    const sectionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          document.querySelectorAll(".nav-dot").forEach(dot => {
+            dot.classList.toggle(
+              "active",
+              dot.dataset.target === entry.target.id
+            );
+          });
+        }
+      });
+    }, {
+      rootMargin: "-38% 0px -50% 0px",
+      threshold: 0
+    });
+
+    sectionIds.forEach(id => {
+      const section = document.getElementById(id);
+      if (section) {
+        sectionObserver.observe(section);
+      }
+    });
+
+    window.addEventListener("scroll", () => {
+      const total =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+      const progress =
+        total > 0 ? (window.scrollY / total) * 100 : 0;
+
+      document.getElementById("scrollProgress").style.width =
+        `${progress}%`;
+    }, {
+      passive: true
+    });
+  </script>
+</body>
+</html>
